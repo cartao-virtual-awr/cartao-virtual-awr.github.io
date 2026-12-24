@@ -1,0 +1,106 @@
+/* Regra de desempenho: só animar transform, translate, scale, rotate e opacity.
+   Nada de backdrop-filter, filter, WebGL ou conta por quadro no script. */
+:root{color-scheme:dark;--mola:cubic-bezier(.2,.9,.3,1.35);--suave:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#000;color:#fff;font:400 16px/1.5 Inter,system-ui,Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+p,h2{margin:0}
+h1{position:absolute;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- palco ---------- */
+.cena{position:relative;isolation:isolate;min-height:100%;display:grid;overflow:hidden}
+#palco{position:absolute;inset:0;z-index:-1;overflow:hidden;contain:strict}
+#fumaca{position:absolute;left:-15%;bottom:0;width:130%;height:85%;animation:deriva 26s ease-in-out infinite alternate}
+.trelica{position:absolute;top:0;left:0;width:100%;height:26px}
+.facho{position:absolute;top:38px;width:0;height:0;will-change:transform}
+.facho canvas{position:absolute;top:18px;left:-26vh;width:52vh;height:118vh;animation:aparece .5s ease-out calc(.1s + var(--n)*.09s) backwards}
+.facho svg{position:absolute;left:-15px;top:-16px;width:30px;height:44px}
+.chao{position:absolute;bottom:0;left:50%;width:max(100%,760px);height:auto;transform:translateX(-50%)}
+
+/* ---------- cartão ---------- */
+main{--b:.1s;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 16px clamp(24px,8vh,96px);text-align:center}
+.letreiro{position:relative;width:min(280px,48vw,28vh);animation:flutua 6s ease-in-out infinite}
+.letreiro::before{content:"";position:absolute;z-index:-1;inset:-38%;border-radius:50%;background:radial-gradient(closest-side,#ffffff4d 40%,#ffffff1a 68%,#fff0);animation:respira 6s ease-in-out infinite}
+.logo{padding:5px;border-radius:50%;background:conic-gradient(from 20deg,#8a8a8a,#2b2b2b 18%,#1a1a1a 38%,#5c5c5c 52%,#1d1d1d 68%,#303030 84%,#8a8a8a)}
+.logo img{display:block;width:100%;height:auto;border-radius:50%}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:min(300px,100%,52vh);margin-top:clamp(36px,8vh,84px)}
+.q{appearance:none;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:4px;border:1px solid #ffffff3d;border-top-color:#ffffff80;border-radius:24px;background:linear-gradient(155deg,#ffffff38,#ffffff12 45%,#ffffff1f),#0c0c0c99;font:600 17px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#fff;text-decoration:none;cursor:pointer;touch-action:manipulation;user-select:none;transition:scale .35s var(--mola),translate .35s var(--mola)}
+.ic{position:relative;width:46%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.ic svg{width:52%;height:auto}
+.ic::after{content:"";position:absolute;inset:0;border-radius:50%;background:#fff;opacity:0;pointer-events:none}
+#wa{--dx:-46px;--giro:-14deg}#wa .ic{background:#fff;color:#000}
+#ig{--dx:46px;--giro:14deg}#ig .ic{background:radial-gradient(circle at 28% 105%,#fdc04d 0,#f4602f 28%,#d62976 55%,#8a34b8 82%,#4f5bd5 108%)}
+.q:active{scale:.92;transition-duration:.1s}
+@media(hover:hover){.q:hover{translate:0 -5px}}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* entrada e saída da cena: main.entra / main.sai (trocadas no script) */
+main.inicio{--b:.5s}main.volta{--b:.02s}
+main.entra .letreiro{animation:logo-entra .9s var(--suave) calc(var(--b)*.15) backwards,flutua 6s ease-in-out infinite}
+main.entra .q{animation:surge .7s var(--mola) calc(var(--b) + var(--i)*.12s) backwards}
+main.entra .ic{animation:estoura .6s var(--mola) calc(var(--b) + .16s + var(--i)*.12s) backwards}
+main.entra .tx{animation:sobe .45s var(--suave) calc(var(--b) + .32s + var(--i)*.12s) backwards}
+main.volta #wa{animation:none}
+main.sai .letreiro{animation:logo-sai .4s ease-in both,flutua 6s ease-in-out infinite}
+main.sai .q{animation:some .38s ease-in calc(var(--i)*.07s) both}
+.pulsa .ic::after{animation:onda .6s ease-out}
+#wa .ic svg{animation:chama-wa 8s ease-in-out 3s infinite}#ig .ic svg{animation:chama-ig 8s ease-in-out 7s infinite}
+
+/* ---------- janela ---------- */
+dialog{width:min(420px,calc(100% - 24px));max-width:none;max-height:none;overflow:visible;padding:0;border:1px solid #ffffff2e;border-top-color:#ffffff70;border-radius:26px;background:linear-gradient(165deg,#2b2b2bf7,#151515f7 40%,#1b1b1bf7);color:#fff;text-align:center}
+.rolagem{max-height:calc(100dvh - 24px);overflow:auto;padding:24px;border-radius:inherit;scrollbar-width:none}
+dialog::backdrop{background:#0009;animation:aparece .3s}
+dialog.sai::backdrop{opacity:0;transition:opacity .3s .1s}
+.fone{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:#ffffff1a}
+.fone svg{width:24px}
+dialog h2{padding:0 30px;font-size:clamp(20px,6vw,23px);font-weight:700;line-height:1.15;letter-spacing:-.025em}
+dialog p{margin:6px 0 16px;color:#c6c6c6;font-size:clamp(13px,3.7vw,15px)}
+#x{position:sticky;z-index:2;top:0;float:right;margin:-12px -12px -32px 0;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;cursor:pointer;display:grid;place-items:center}
+#x svg{width:20px}
+.campo{position:relative;display:block;margin-bottom:10px;text-align:left}
+.campo span{position:absolute;left:17px;top:15px;color:#c6c6c6;pointer-events:none;transform-origin:0 0;transition:transform .2s var(--suave)}
+input{display:block;width:100%;height:54px;padding:20px 16px 5px;border:1px solid #ffffff26;border-bottom-color:#ffffff70;border-radius:12px;background:#0007;color:#fff;font:inherit}
+input::placeholder{color:#8f8f8f;opacity:0}
+input:focus::placeholder{opacity:1}
+input:focus+span,input:not(:placeholder-shown)+span{transform:translateY(-10px) scale(.82)}
+input:focus{outline:0;background:#000c;border-color:#fff}
+#gente a{display:flex;align-items:center;gap:14px;padding:11px 14px;margin-top:10px;border:1px solid #ffffff24;border-radius:16px;background:#0006;color:#fff;text-align:left;text-decoration:none}
+#gente i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ffffff1c}
+#gente i svg{width:21px}
+#gente b{display:block;font-weight:600;line-height:1.25}
+#gente span{font-size:14px;color:#b4b4b4}
+#gente :is(a:active,.ido){background:#fff;color:#000}#gente :is(a:active,.ido) span{color:#444}#gente .ido i{background:#000;color:#fff}
+@media(hover:hover){#gente a:hover{background:#fff;color:#000}#gente a:hover span{color:#444}#gente a:hover i{background:#000;color:#fff}}
+dialog[open]:not(.sai) :is(.fone,#x){animation:estoura .5s var(--mola) .14s backwards}
+dialog[open]:not(.sai) :is(h2,p,.campo){animation:sobe .45s var(--suave) calc(.14s + var(--i,0)*.05s) backwards}
+dialog[open]:not(.sai) #gente a{animation:ima-chega .6s var(--suave) calc(.32s + var(--i)*.07s) backwards}
+dialog.sai #gente a{animation:ima-sai .22s ease-in calc((2 - var(--i))*.03s) both}
+dialog.sai :is(h2,p,.campo,.fone,#x){animation:desce-sai .2s ease-in calc(.12s - var(--i,0)*.03s) both}
+
+/* ---------- movimentos do relatório ph.d ---------- */
+@keyframes deriva{from{transform:translateX(-7%)}to{transform:translateX(7%) scaleY(1.12)}}
+@keyframes flutua{0%,100%{transform:translateY(5%) rotate(-1.2deg)}50%{transform:translateY(-6%) rotate(1.2deg)}}
+@keyframes respira{0%,100%{opacity:.45;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes logo-entra{from{opacity:0;scale:.3;rotate:-18deg;translate:0 70px}60%{opacity:1;scale:1.06;rotate:2deg}}
+@keyframes logo-sai{25%{scale:1.06}to{opacity:0;scale:.4;rotate:14deg;translate:0 -80px}}
+@keyframes surge{from{opacity:0;scale:.2;translate:var(--dx) 90px;rotate:var(--giro)}50%{opacity:1}}
+@keyframes some{28%{scale:1.06;translate:0 -8px;rotate:0deg}to{opacity:0;scale:.2;translate:var(--dx) 90px;rotate:var(--giro)}}
+@keyframes aparece{from{opacity:0}}
+@keyframes sobe{from{opacity:0;transform:translateY(22px)}}
+@keyframes desce-sai{to{opacity:0;transform:translateY(18px)}}
+@keyframes estoura{from{opacity:0;transform:scale(.3) rotate(-18deg)}60%{opacity:1}}
+@keyframes ima-chega{from{opacity:0;transform:translateX(-48px)}60%{opacity:1;transform:translateX(7px)}80%{transform:translateX(-3px)}}
+@keyframes ima-sai{30%{transform:translateX(-7px)}to{opacity:0;transform:translateX(56px)}}
+@keyframes onda{from{opacity:.6}to{opacity:0;transform:scale(1.9)}}
+@keyframes chama-wa{0%,10%,100%{transform:none}2%{transform:rotate(-14deg)}5%{transform:rotate(11deg)}8%{transform:rotate(-6deg)}}
+@keyframes chama-ig{0%,8%,100%{transform:none}3%{transform:scale(.78)}6%{transform:scale(1.12)}}
+
+@media(max-height:720px){main{padding:58px 16px 20px}.chao{display:none}.rolagem{padding:16px}.fone{display:none}dialog p{margin-bottom:10px}input{height:50px}.campo{margin-bottom:8px}.campo span{top:13px}#gente a{padding:6px 12px;margin-top:8px}}
+/* celular deitado: logo de um lado, ação do outro */
+@media(max-height:500px) and (min-width:560px){
+main{flex-direction:row;gap:clamp(32px,8vw,80px);padding:44px 24px 16px}
+.letreiro{width:min(28vw,50vh)}nav{width:min(44vw,72vh);margin:0}
+dialog{width:min(720px,calc(100% - 24px))}.rolagem{display:grid;grid-template-columns:1fr 1fr;column-gap:20px;align-items:center}
+dialog .quem p{margin:0!important}#x{position:absolute;top:4px;right:4px;margin:0}dialog h2{padding:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation:none!important;transition:none!important}}
