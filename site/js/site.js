@@ -7,14 +7,13 @@ const gente=[
  {n:'Gustavo',t:'(41) 9556-0081',wa:'5541995560081'},
  {n:'Guilherme',t:'(41) 9791-5882',wa:'5541997915882'}];
 $('gente').innerHTML=gente.map((p,i)=>`<a style="--i:${i}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg></i><div><b>${p.n}</b><span>${p.t}</span></div></a>`).join('');
-let quando=null,pedido='',festa='';
+let quando=null,pedido='';
 const curta=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}),semana=d=>d.toLocaleDateString('pt-BR',{weekday:'long'});
 const links=()=>{
  const v=i=>$(i).value.trim();
  document.querySelectorAll('#gente a').forEach((a,i)=>{
   const m=[`Olá, ${gente[i].n}! Gostaria de solicitar um orçamento com a AWR.`];
   if(pedido)m.push('Pedido: '+pedido);
-  if(festa)m.push('Tipo de evento: '+festa);
   if(v('nome'))m.push('Nome: '+v('nome'));
   if(v('fone'))m.push('Telefone: '+v('fone'));
   if(quando)m.push(`Data do evento: ${curta(quando)} (${semana(quando)})`);
@@ -94,7 +93,6 @@ montar();let tr;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(mo
 const vigia=(el,f)=>new IntersectionObserver(e=>f(e.at(-1).isIntersecting)).observe(el);
 let naTela=true;
 vigia($('inicio'),v=>{naTela=v;$('inicio').classList.toggle('parado',!v);giros.forEach(g=>v?g.play():g.pause())});
-vigia($('monta'),v=>$('monta').classList.toggle('parado',!v));
 addEventListener('resize',()=>setTimeout(()=>{if(!naTela)giros.forEach(g=>g.pause())},260));
 
 /* aparece ao rolar; quem ficou para baixo da tela se recolhe e entra de novo */
@@ -105,8 +103,8 @@ todos('.r').forEach(e=>{const irmaos=[...e.parentNode.children].filter(x=>x.clas
 let origem=null;
 const doBotao=()=>{const o=origem.getBoundingClientRect(),b=dlg.getBoundingClientRect();
  return {transform:`translate(${o.x+o.width/2-b.x-b.width/2}px,${o.y+o.height/2-b.y-b.height/2}px) scale(${o.width/b.width},${o.height/b.height})`,opacity:.3}};
-const abrir=(b,p,f)=>{if(dlg.open)return;origem=b;pedido=p||'';festa=f||'';links();
- $('pedido').textContent=[pedido,festa].filter(Boolean).join(', ')||'O que você preencher já vai na mensagem';
+const abrir=(b,p)=>{if(dlg.open)return;origem=b;pedido=p||'';links();
+ $('pedido').textContent=pedido||'O que você preencher já vai na mensagem';
  dlg.showModal();if(!calmo)dlg.animate([doBotao(),{opacity:1,offset:.4},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.04)'})};
 let saindo=0;
 const fechar=async()=>{if(saindo||!dlg.open)return;saindo=1;fechaData();
@@ -118,23 +116,5 @@ dlg.addEventListener('click',e=>{const r=dlg.getBoundingClientRect();if(e.target
 document.querySelectorAll('#gente a').forEach(a=>a.addEventListener('click',()=>{a.classList.add('ido');setTimeout(fechar,380)}));
 
 todos('[data-pedido]').forEach(b=>b.addEventListener('click',()=>abrir(b,b.dataset.pedido)));
-todos('[data-evento]').forEach(b=>b.addEventListener('click',()=>abrir(b,'',b.dataset.evento)));
 todos('[data-wa]').forEach(a=>a.href=`https://wa.me/${a.dataset.wa}?text=${encodeURIComponent(`Olá, ${a.dataset.n}! Vim pelo site da AWR e gostaria de um orçamento.`)}`);
-
-/* acenda o seu palco */
-const ligas=todos('.liga'),lista=()=>{const n=ligas.filter(b=>b.getAttribute('aria-pressed')==='true').map((b,i)=>i&&!/LED|DJ/.test(b.textContent)?b.textContent.toLowerCase():i?b.textContent.replace(/^P/,'p'):b.textContent);
- return n.length>1?n.slice(0,-1).join(', ')+' e '+n.at(-1):n[0]||''};
-const acende=()=>{ligas.forEach(b=>document.querySelector(`[data-p=${b.dataset.i}]`).classList.toggle('on',b.getAttribute('aria-pressed')==='true'));
- const l=lista();$('pedepalco').querySelector('span').textContent=l?`Pedir ${l.replace(/^(Som|Luz|Pista|Painel)/,m=>m.toLowerCase())}`:'Pedir orçamento'};
-ligas.forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');acende()}));
-$('pedepalco').addEventListener('click',()=>abrir($('pedepalco'),lista()));acende();
-
-/* fotos e menu */
-const fotos=document.querySelector('.fotos'),setas=todos('[data-passa]');
-const fimFoto=()=>{setas[0].disabled=fotos.scrollLeft<8;setas[1].disabled=fotos.scrollLeft+fotos.clientWidth>fotos.scrollWidth-8};
-setas.forEach(b=>b.addEventListener('click',()=>fotos.scrollBy({left:b.dataset.passa*(fotos.firstElementChild.offsetWidth+16),behavior:calmo?'instant':'smooth'})));
-fotos.addEventListener('scroll',fimFoto,{passive:true});fimFoto();
-const menu=document.querySelector('.menu');
-document.addEventListener('click',e=>{if(menu.open&&(!menu.contains(e.target)||e.target.closest('.menu a')))menu.open=false});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus()}});
 }

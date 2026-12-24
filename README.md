@@ -35,6 +35,6 @@ O endereço aparece nessa mesma tela depois de alguns minutos.
 
 Fica na pasta `site/` e abre em https://cartao-virtual-awr.github.io/site/
 
-- Textos, pacotes e preços: `site/index.html`
-- Contatos: lista `gente` em `site/js/site.js` e a parte "Quem é a gente" em `site/index.html`
+- Páginas: `index.html` (início), `pacotes.html`, `portfolio.html` (festas), `sobre.html` e `contato.html`, dentro de `site/`
+- Contatos: lista `gente` em `site/js/site.js` e os números em `site/sobre.html` e `site/contato.html`
 - Fotos: `site/img/`
