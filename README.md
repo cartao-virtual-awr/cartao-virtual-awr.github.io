@@ -30,3 +30,11 @@ Em `js/cartao.js`, edite a lista `gente`. `t` é o telefone que aparece e `wa` �
 3. Escolha a branch `main`, a pasta `/ (root)` e salve.
 
 O endereço aparece nessa mesma tela depois de alguns minutos.
+
+## Site completo
+
+Fica na pasta `site/` e abre em https://cartao-virtual-awr.github.io/site/
+
+- Textos, pacotes e preços: `site/index.html`
+- Contatos: lista `gente` em `site/js/site.js` e a parte "Quem é a gente" em `site/index.html`
+- Fotos: `site/img/`
