@@ -64,6 +64,28 @@ input::placeholder{color:#8f8f8f;opacity:0}
 input:focus::placeholder{opacity:1}
 input:focus+span,input:not(:placeholder-shown)+span{transform:translateY(-10px) scale(.82)}
 input:focus{outline:0;background:#000c;border-color:#fff}
+button.campo{width:100%;height:54px;padding:20px 48px 5px 16px;border:1px solid #ffffff26;border-bottom-color:#ffffff70;border-radius:12px;background:#0007;color:#fff;font:inherit;cursor:pointer}
+button.campo b{display:block;font-weight:400;white-space:nowrap}
+button.campo.tem span{transform:translateY(-10px) scale(.82)}
+button.campo svg{position:absolute;right:15px;top:50%;width:22px;margin-top:-11px;color:#c6c6c6}
+
+/* painel da data */
+#painel{position:absolute;z-index:3;inset:0;display:grid;place-items:center;padding:12px;border-radius:inherit;background:#000a;animation:aparece .2s}
+#painel[hidden]{display:none}
+.folha{--h:44px;--l:5;width:min(360px,100%);padding:18px 16px 16px;border:1px solid #ffffff2e;border-top-color:#ffffff70;border-radius:22px;background:#1c1c1c;animation:surge-folha .35s var(--suave)}
+.folha h3{margin:0 0 12px;white-space:nowrap;font-size:clamp(13px,4.3vw,17px);font-weight:600;line-height:1.3}
+.folha h3::first-letter{text-transform:uppercase}
+.rodas{position:relative;isolation:isolate;display:grid;grid-template-columns:1fr 1.7fr 1.2fr;gap:4px}
+.rodas::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:calc(var(--h)*(var(--l) - 1)/2);height:var(--h);border-radius:12px;background:#fff}
+.rodas ul{height:calc(var(--h)*var(--l));margin:0;padding:calc(var(--h)*(var(--l) - 1)/2) 0;list-style:none;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;scrollbar-width:none;border-radius:12px;cursor:pointer;user-select:none;-webkit-user-select:none}
+.rodas ul::-webkit-scrollbar{display:none}
+.rodas li{height:var(--h);display:grid;place-items:center;scroll-snap-align:center;font-size:17px;color:#a8a8a8}
+.rodas li[hidden]{display:none}
+.rodas li[aria-selected=true]{color:#000;font-weight:600}
+.rodas ul:focus-visible{outline-offset:-2px}
+.acoes{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-top:14px}
+.acoes button{height:48px;border:1px solid #ffffff3d;border-radius:14px;background:none;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+#okdata{background:#fff;color:#000}
 #gente a{display:flex;align-items:center;gap:14px;padding:11px 14px;margin-top:10px;border:1px solid #ffffff24;border-radius:16px;background:#0006;color:#fff;text-align:left;text-decoration:none}
 #gente i{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ffffff1c}
 #gente i svg{width:21px}
@@ -91,11 +113,12 @@ dialog.sai :is(h2,p,.campo,.fone,#x){animation:desce-sai .2s ease-in calc(.12s -
 @keyframes estoura{from{opacity:0;transform:scale(.3) rotate(-18deg)}60%{opacity:1}}
 @keyframes ima-chega{from{opacity:0;transform:translateX(-48px)}60%{opacity:1;transform:translateX(7px)}80%{transform:translateX(-3px)}}
 @keyframes ima-sai{30%{transform:translateX(-7px)}to{opacity:0;transform:translateX(56px)}}
+@keyframes surge-folha{from{opacity:0;transform:translateY(40px) scale(.94)}}
 @keyframes onda{from{opacity:.6}to{opacity:0;transform:scale(1.9)}}
 @keyframes chama-wa{0%,10%,100%{transform:none}2%{transform:rotate(-14deg)}5%{transform:rotate(11deg)}8%{transform:rotate(-6deg)}}
 @keyframes chama-ig{0%,8%,100%{transform:none}3%{transform:scale(.78)}6%{transform:scale(1.12)}}
 
-@media(max-height:720px){main{padding:58px 16px 20px}.chao{display:none}.rolagem{padding:16px}.fone{display:none}dialog p{margin-bottom:10px}input{height:50px}.campo{margin-bottom:8px}.campo span{top:13px}#gente a{padding:6px 12px;margin-top:8px}}
+@media(max-height:720px){main{padding:58px 16px 20px}.chao{display:none}.rolagem{padding:16px}.fone{display:none}dialog p{margin-bottom:10px}input,button.campo{height:50px}.folha{--h:40px;--l:3;padding:14px}.folha h3{margin-bottom:8px}.campo{margin-bottom:8px}.campo span{top:13px}#gente a{padding:6px 12px;margin-top:8px}}
 /* celular deitado: logo de um lado, ação do outro */
 @media(max-height:500px) and (min-width:560px){
 main{flex-direction:row;gap:clamp(32px,8vw,80px);padding:44px 24px 16px}
