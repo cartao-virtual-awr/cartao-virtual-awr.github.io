@@ -1,29 +1,21 @@
 {
-const $=i=>document.getElementById(i),dlg=$('dlg'),main=document.querySelector('main'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),dlg=$('dlg'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-/* ===== contatos (wa: 55 + DDD + 9 + número) ===== */
-const gente=[
- {n:'Alexandre',t:'(41) 9787-3914',wa:'5541997873914'},
- {n:'Gustavo',t:'(41) 9556-0081',wa:'5541995560081'},
- {n:'Guilherme',t:'(41) 9791-5882',wa:'5541997915882'}];
-$('gente').innerHTML=gente.map((p,i)=>`<a style="--i:${i}" target="_blank" rel="noopener"><i><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg></i><div><b>${p.n}</b><span>${p.t}</span></div></a>`).join('');
+/* ===== mensagem do WhatsApp: junta o que a pessoa preencheu ===== */
 let quando=null;
 const curta=d=>d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'}),semana=d=>d.toLocaleDateString('pt-BR',{weekday:'long'});
+const zaps=[...document.querySelectorAll('.zap')].map(a=>({a,base:a.href,nome:a.dataset.nome}));
 const links=()=>{
- const v=i=>$(i).value.trim();
- document.querySelectorAll('#gente a').forEach((a,i)=>{
-  const m=[`Olá, ${gente[i].n}! Gostaria de solicitar um orçamento com a AWR.`];
-  if(v('nome'))m.push('Nome: '+v('nome'));
-  if(v('fone'))m.push('Telefone: '+v('fone'));
-  if(quando)m.push(`Data do evento: ${curta(quando)} (${semana(quando)})`);
-  a.href=`https://wa.me/${gente[i].wa}?text=${encodeURIComponent(m.join('\n'))}`;
- });
+ const tipo=document.querySelector('[name=tipo]:checked')?.value,nome=$('nome').value.trim(),local=$('local').value.trim();
+ const resto=[nome&&'Nome: '+nome,tipo&&'Evento: '+tipo,quando&&`Data: ${curta(quando)} (${semana(quando)})`,local&&'Local: '+local].filter(Boolean);
+ zaps.forEach(z=>z.a.href=z.base+'?text='+encodeURIComponent([`Olá, ${z.nome}! Gostaria de solicitar um orçamento com a AWR.`,...resto].join('\n')));
 };
-const so=(e,n)=>e.value.replace(/\D/g,'').slice(0,n),fimDe=e=>e.selectionStart===e.value.length;
-$('fone').addEventListener('input',e=>{const c=e.target;if(!fimDe(c)||/^\+/.test(c.value)||e.inputType?.startsWith('delete'))return;const d=so(c,11);c.value=d.length<3?d:d.length<7?`(${d.slice(0,2)}) ${d.slice(2)}`:`(${d.slice(0,2)}) ${d.slice(2,-4)}-${d.slice(-4)}`});
 links();dlg.addEventListener('input',links);
+/* tocar de novo no tipo já marcado desmarca */
+let marcado=null;
+document.querySelectorAll('[name=tipo]').forEach(r=>r.addEventListener('click',()=>{if(marcado===r){r.checked=false;marcado=null}else marcado=r;links()}));
 
-/* ===== data do evento: três colunas de rolar (dia, mês e ano), de hoje até 3 anos à frente ===== */
+/* ===== data do evento: dia, mês e ano de rolar, de hoje até 3 anos à frente ===== */
 const rodas=['dia','mes','ano'].map($),painel=$('painel'),fundo=dlg.querySelector('.rolagem');
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const hoje=()=>{const d=new Date;return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -36,9 +28,9 @@ const vai=(r,i,suave)=>r.scrollTo({top:i*alt(),behavior:suave&&!calmo?'smooth':'
 const lida=()=>{const m=pos(rodas[1]),a=ano0+pos(rodas[2]),fim=new Date(a,m+1,0).getDate();
  [...rodas[0].children].forEach((l,i)=>l.hidden=i>=fim);
  return new Date(a,m,Math.min(pos(rodas[0])+1,fim))};
-const mostra=()=>{const d=lida(),h=hoje(),passou=d<h;
+const mostra=()=>{const d=lida(),h=hoje();
  rodas.forEach((r,k)=>{const l=r.children[pos(r)];if(marcados[k]!==l){marcados[k]?.setAttribute('aria-selected','false');l.setAttribute('aria-selected','true');r.setAttribute('aria-activedescendant',l.id);marcados[k]=l}});
- return passou?h:d};
+ return d<h?h:d};
 const escreve=d=>{$('escolhida').textContent=`${semana(d).replace('-feira','')}, ${d.getDate()} de ${MES[d.getMonth()]} de ${d.getFullYear()}`};
 const leva=(d,suave)=>{vai(rodas[2],d.getFullYear()-ano0,suave);vai(rodas[1],d.getMonth(),suave);vai(rodas[0],d.getDate()-1,suave)};
 rodas.forEach(r=>{
@@ -56,62 +48,45 @@ const guarda=d=>{quando=d;$('data').querySelector('b').textContent=d?`${curta(d)
 $('data').onclick=abreData;$('okdata').onclick=()=>guarda(mostra());$('semdata').onclick=()=>guarda(null);
 painel.addEventListener('click',e=>{if(e.target===painel)fechaData()});
 
-/* ===== palco: luz e fumaça desenhadas uma vez só; depois o navegador apenas gira as imagens ===== */
-const pinta=(c,cor)=>{const x=c.getContext('2d'),d=x.createImageData(c.width,c.height);
- for(let j=0,k=0;j<c.height;j++)for(let i=0;i<c.width;i++,k+=4){d.data[k]=d.data[k+1]=d.data[k+2]=255;d.data[k+3]=Math.max(0,cor(i/c.width,j/c.height)*255+Math.random()-.5)}
- x.putImageData(d,0,0)};
+/* ===== painel de LED: liga módulo por módulo na entrada ===== */
+if(!calmo)$('modulos').innerHTML=Array.from({length:49},(_,i)=>`<i style="--d:${(Math.abs(i%7-3)*.09+Math.abs((i/7|0)-3)*.07+Math.random()*.3).toFixed(2)}"></i>`).join('');
+setTimeout(()=>$('modulos').textContent='',1700);
+
+/* ===== fachos: a luz é desenhada uma vez; depois o navegador só gira a imagem ===== */
 const luz=document.createElement('canvas');luz.width=128;luz.height=320;
-pinta(luz,(x,y)=>{const p=Math.abs(x-.5)*.52,w=.007+y*1.18*.1,q=p*p/(w*w),fim=Math.min(1,(1-y)/.25);
- return Math.min(1,(Math.exp(-q*1.3)*.4/(1+y*1.6)+Math.exp(-q*9)*.42/(1+y*3.4)+Math.exp(-(p*p+y*y)*5000)*.6)*fim*Math.min(1,(.26-p)/.06))});
-const gr=Array.from({length:4096},Math.random),ns=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),s=t=>t*t*(3-2*t),u=s(x-i),v=s(y-j),h=(a,b)=>gr[(a&63)+(b&63)*64];
- return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v},
- fbm=(x,y)=>ns(x,y)*.5+ns(x*2,y*2)*.25+ns(x*4,y*4)*.125+ns(x*8,y*8)*.0625;
-pinta($('fumaca'),(x,y)=>{const f=fbm(x*5+fbm(x*4,y*3)*1.6,y*3.4);return f*f*.85*Math.min(1,y*1.5)**2*Math.min(1,(1-y)*5+.35)*Math.min(1,x*8,(1-x)*8)});
-
-/* coreografia: onda, leque, todos juntos e cruzados, 6 s cada, em laço de 24 s */
-const w=Math.PI/3,passo=[(s,i)=>Math.sin(s*w+i*.9)*.5,(s,i,u)=>u*Math.sin(s*w)*.62,s=>Math.sin(s*w)*.52,(s,i)=>(i%2?1:-1)*Math.sin(s*w)*.48];
-let giros=[],larg=0;
+{const x=luz.getContext('2d'),d=x.createImageData(128,320);
+ for(let j=0,k=0;j<320;j++)for(let i=0;i<128;i++,k+=4){
+  const X=i/128,y=j/320,p=Math.abs(X-.5)*.52,w=.009+y*.1,q=p*p/(w*w);
+  const a=(Math.exp(-q*1.3)*.30/(1+y*2)+Math.exp(-q*9)*.34/(1+y*4))*Math.min(1,(1-y)/.45)*Math.min(1,Math.max(0,(.26-p)/.06));
+  d.data[k]=d.data[k+1]=d.data[k+2]=255;d.data[k+3]=Math.max(0,a*255+Math.random()-.5)}
+ x.putImageData(d,0,0)}
+/* x e y: lente de cada refletor no render, em % do cenário. a: ângulo parado, v: quanto balança (graus) */
+const EMPE=[[19,24.6,24,15],[39.2,24.6,9,9],[60.8,24.6,-9,9],[81,24.6,-24,15],[9.300,72.8,172,13],[90.700,72.8,188,13]];
+const LARGO=[[56.3,25.9,26,16],[65.3,25.9,10,9],[74.7,25.9,-10,9],[83.7,25.9,-26,16],[52.4,72.6,172,14],[87.6,72.6,188,14]];
+const largo=matchMedia('(min-aspect-ratio:3/2)');
+let giros=[];
 const montar=()=>{
- if(innerWidth===larg)return;larg=innerWidth;
- const n=larg<600?4:6,est=Math.min(1,larg/innerHeight*.9);
  giros.forEach(g=>g.cancel());giros=[];$('fachos').textContent='';
- for(let i=0;i<n;i++){
-  const u=i/(n-1)*2-1,e=document.createElement('div'),c=luz.cloneNode();
-  c.getContext('2d').drawImage(luz,0,0);
-  e.className='facho';e.style.cssText=`--n:${i};left:calc(50% + ${u} * (50% - ${larg<600?'34px':'7%'}))`;
-  e.innerHTML='<svg><use href="#i-cab"/></svg>';e.prepend(c);$('fachos').append(e);
-  const ang=s=>{const f=s/6,k=Math.floor(f)%4,m=Math.max(0,Math.min(1,(f%1-.7)/.3)),a=m*m*(3-2*m);
-   return u*(.12+.3*est)-(passo[k](s,i,u)*(1-a)+passo[(k+1)%4](s,i,u)*a)*(.5+.5*est)};
-  if(calmo){e.style.transform=`rotate(${ang(0)}rad)`;continue}
-  giros.push(e.animate(Array.from({length:73},(_,q)=>({transform:`rotate(${ang(q/3).toFixed(4)}rad)`})),{duration:24000,iterations:Infinity}));
- }
+ (largo.matches?LARGO:EMPE).forEach(([x,y,a,v],i)=>{
+  const e=document.createElement('div'),c=luz.cloneNode();c.getContext('2d').drawImage(luz,0,0);
+  e.className='facho';e.style.cssText=`--n:${i};left:${x}%;top:${y}%;transform:rotate(${a}deg)`;e.append(c);$('fachos').append(e);
+  if(calmo)return;
+  const lado=x<(largo.matches?70:50)?1:-1,fase=i<4?0:Math.PI/2;
+  giros.push(e.animate(Array.from({length:49},(_,q)=>{const t=q/48*Math.PI*2;return{transform:`rotate(${(a+lado*v*(Math.sin(t+fase)*.75+Math.sin(t*2+i%2)*.25)).toFixed(2)}deg)`}}),{duration:i<4?14000:18000,iterations:Infinity}));
+ });
 };
-montar();let tr;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(montar,200)});
+montar();largo.addEventListener('change',montar);
+const acelera=()=>{giros.forEach(g=>g.updatePlaybackRate(4));setTimeout(()=>giros.forEach(g=>g.updatePlaybackRate(1)),700)};
 
-/* ===== cena: tudo sai quando a pessoa escolhe algo e volta quando ela volta ===== */
-let tg;
-const cena=k=>{if(calmo)return;
- document.querySelectorAll('.pulsa').forEach(b=>b.classList.remove('pulsa'));main.className=k;
- giros.forEach(g=>g.updatePlaybackRate(2.6));clearTimeout(tg);tg=setTimeout(()=>giros.forEach(g=>g.updatePlaybackRate(1)),550)};
-const pulsa=b=>{b.classList.remove('pulsa');void b.offsetWidth;b.classList.add('pulsa')};
-
-/* janela: nasce do botão do WhatsApp e volta para ele (a posição vem da grade, porque o botão pode estar encolhido) */
-const doBotao=()=>{const n=document.querySelector('nav').getBoundingClientRect(),l=(n.width-16)/2,b=dlg.getBoundingClientRect();
- return {transform:`translate(${n.x+l/2-b.x-b.width/2}px,${n.y+l/2-b.y-b.height/2}px) scale(${l/b.width},${l/b.height})`}};
-const abrir=()=>{if(dlg.open)return;cena('sai');dlg.showModal();if(!calmo)dlg.animate([{...doBotao(),opacity:.4},{opacity:1,offset:.4},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.04)'})};
+/* ===== janela do orçamento ===== */
+const lado=()=>matchMedia('(min-aspect-ratio:1/1)').matches?'translateX(-110%)':'translateY(100%)';
 let saindo=0;
+const abrir=()=>{if(dlg.open)return;dlg.showModal();fundo.scrollTop=0;if(!calmo){acelera();dlg.animate([{transform:lado()},{transform:'none'}],{duration:460,easing:'cubic-bezier(.2,.85,.25,1)'})}};
 const fechar=async()=>{if(saindo||!dlg.open)return;saindo=1;fechaData();
- if(!calmo){dlg.classList.add('sai');try{await dlg.animate([{transform:'none'},doBotao()],{duration:260,delay:150,easing:'cubic-bezier(.5,0,.6,1)',fill:'both'}).finished}catch(e){}}
- dlg.close();dlg.getAnimations().forEach(a=>a.cancel());dlg.classList.remove('sai');dlg.querySelector('.ido')?.classList.remove('ido');saindo=0;cena('entra volta')};
-$('wa').onclick=()=>{pulsa($('wa'));setTimeout(abrir,calmo?0:110)};
-$('x').onclick=fechar;
+ if(!calmo){dlg.classList.add('sai');try{await dlg.animate([{transform:'none'},{transform:lado()}],{duration:240,easing:'cubic-bezier(.5,0,.8,.4)',fill:'both'}).finished}catch(e){}}
+ dlg.close();dlg.getAnimations().forEach(a=>a.cancel());dlg.classList.remove('sai');saindo=0};
+$('pedir').onclick=abrir;$('fechar').onclick=fechar;
 dlg.addEventListener('cancel',e=>{e.preventDefault();painel.hidden?fechar():fechaData()});
-dlg.addEventListener('click',e=>{const r=dlg.getBoundingClientRect();if(e.target===dlg&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))fechar()});
-document.querySelectorAll('#gente a').forEach(a=>a.addEventListener('click',()=>{a.classList.add('ido');setTimeout(fechar,380)}));
-
-/* Instagram: o link abre na hora, a cena sai e volta quando a pessoa retorna */
-let fora=0;
-const chegar=()=>{if(fora&&!document.hidden){fora=0;cena('entra')}};
-$('ig').addEventListener('click',()=>{pulsa($('ig'));if(calmo)return;fora=1;setTimeout(()=>{if(fora)cena('sai')},160);setTimeout(chegar,1700)});
-document.addEventListener('visibilitychange',()=>setTimeout(chegar,250));addEventListener('pageshow',chegar);
+dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)fechar()});
+zaps.forEach(z=>z.a.addEventListener('click',()=>setTimeout(fechar,400)));
 }
