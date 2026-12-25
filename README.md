@@ -6,15 +6,16 @@ Feito só com HTML, CSS e JavaScript. Não precisa instalar nada: abra o `index.
 
 | Arquivo | O que é |
 |---|---|
-| `index.html` | A página, com os contatos |
-| `css/estilo.css` | Cores, tamanhos e animações |
-| `js/cartao.js` | Mensagem do WhatsApp, data e luzes |
-| `awr-som-e-luzes.vcf` | Contato que o cliente salva na agenda |
+| `index.html` | A página, com os contatos e o estilo |
+| `js/cartao.js` | Mensagem do WhatsApp, data e animações (comprimido) |
+| `js/gsap.min.js` | Biblioteca de animação GSAP |
 | `img/` e `fonte/` | Imagens e fonte Inter (licença na pasta) |
+
+`img/logo.png` é usada na prévia do link antigo. Não apague.
 
 ## Trocar um telefone
 
-São dois arquivos: `index.html` (procure pelo nome da pessoa: `wa.me/`, `tel:+` e o número que aparece) e `awr-som-e-luzes.vcf` (linhas TEL e NOTE).
+Abra o `index.html` e procure pelo nome da pessoa: `wa.me/`, `tel:+` e o número que aparece.
 
 ## Site completo
 
